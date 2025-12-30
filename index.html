@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>妈妈新年快乐！</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Microsoft YaHei', sans-serif;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: #d32f2f;
+        }
+
+        /* 容器样式 */
+        .container {
+            text-align: center;
+            padding: 20px;
+            max-width: 600px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-top: 50px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: bounce 2s infinite;
+        }
+
+        /* 打字机效果区域 */
+        .message-box {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 100px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #c62828;
+        }
+
+        /* 盲盒卡片样式 */
+        .card-area {
+            perspective: 1000px;
+            margin: 30px auto;
+            cursor: pointer;
+        }
+
+        .card {
+            width: 200px;
+            height: 280px;
+            background: linear-gradient(45deg, #ff5252, #ff1744);
+            border-radius: 20px;
+            margin: 0 auto;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            border: 4px solid #ffd700;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+            background: white;
+            border-color: #ff5252;
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            border-radius: 16px;
+        }
+
+        .card-front h2 {
+            color: #ffd700;
+            font-size: 4rem;
+            margin: 0;
+        }
+        
+        .card-front p {
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .card-back h3 {
+            font-size: 1.5rem;
+            color: #d32f2f;
+        }
+
+        .emoji-reward {
+            font-size: 4rem;
+            margin: 10px 0;
+        }
+
+        /* 按钮 */
+        .btn {
+            background: #ff4081;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 64, 129, 0.4);
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 简单的彩带粒子 */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎉 亲爱的妈妈 🎉<br>新年快乐！</h1>
+        
+        <div class="message-box" id="typewriter">
+            </div>
+
+        <h3>👇 点击下面的卡片抽取新年礼物 👇</h3>
+        
+        <div class="card-area" onclick="drawCard()">
+            <div class="card" id="luckyCard">
+                <div class="card-front">
+                    <h2>❓</h2>
+                    <p>点我抽奖</p>
+                </div>
+                <div class="card-back">
+                    <div class="emoji-reward" id="rewardEmoji">🎁</div>
+                    <h3 id="rewardText">恭喜发财</h3>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn" onclick="resetCard()">再抽一次</button>
+    </div>
+
+    <script>
+        // --- 1. 真心话打字机效果 ---
+        const message = "妈，新的一年又到了。过去一年您辛苦了！这不仅仅是一个网页，更是一个特权生成器。不论发生什么，我永远是您最坚实的后盾。祝您身体健康，永远年轻！❤️";
+        const typeWriterElement = document.getElementById('typewriter');
+        let i = 0;
+
+        function typeWriter() {
+            if (i < message.length) {
+                typeWriterElement.innerHTML += message.charAt(i);
+                i++;
+                setTimeout(typeWriter, 100);
+            }
+        }
+        // 页面加载后开始打字
+        window.onload = function() {
+            typeWriter();
+            createFirework(); // 开场撒花
+        };
+
+        // --- 2. 抽奖逻辑 ---
+        const gifts = [
+            { text: "全自动洗碗券 (有效期一年)", emoji: "🍽️" },
+            { text: "捶背按摩半小时", emoji: "💆‍♀️" },
+            { text: "听您唠叨不顶嘴券", emoji: "👂" },
+            { text: "专属买单侠 (限额500元)", emoji: "💳" },
+            { text: "陪逛街拎包服务", emoji: "🛍️" },
+            { text: "教您玩手机耐心版", emoji: "📱" },
+            { text: "现金红包 188元", emoji: "🧧" },
+            { text: "家务全包一日卡", emoji: "🧹" }
+        ];
+
+        const card = document.getElementById('luckyCard');
+        const rewardText = document.getElementById('rewardText');
+        const rewardEmoji = document.getElementById('rewardEmoji');
+        let isFlipped = false;
+
+        function drawCard() {
+            if (isFlipped) return; // 如果已经翻开了，就不动
+
+            // 随机选一个礼物
+            const randomGift = gifts[Math.floor(Math.random() * gifts.length)];
+            
+            // 更新内容
+            rewardText.innerText = randomGift.text;
+            rewardEmoji.innerText = randomGift.emoji;
+
+            // 翻转卡片
+            card.classList.add('flipped');
+            isFlipped = true;
+
+            // 撒花庆祝
+            createConfetti();
+        }
+
+        function resetCard() {
+            card.classList.remove('flipped');
+            isFlipped = false;
+        }
+
+        // --- 3. 简单的撒花特效 ---
+        function createConfetti() {
+            for(let i=0; i<50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.backgroundColor = '#' + Math.floor(Math.random()*16777215).toString(16);
+                document.body.appendChild(confetti);
+                
+                // 动画结束后移除元素
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+
+        function createFirework() {
+            createConfetti();
+        }
+    </script>
+</body>
+</html>
